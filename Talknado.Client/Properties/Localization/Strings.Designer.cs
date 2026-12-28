@@ -870,6 +870,42 @@ namespace Talknado.Client.Properties.Localization {
                 return ResourceManager.GetString("ZoomTooltip", resourceCulture);
             }
         }
-        
+
+        public static string ExternalAudioEnableText {
+            get {
+                return ResourceManager.GetString("ExternalAudioEnableText", resourceCulture);
+            }
+        }
+
+        public static string ExternalAudioLabel {
+            get {
+                return ResourceManager.GetString("ExternalAudioLabel", resourceCulture);
+            }
+        }
+
+        public static string ExternalAudioHintText {
+            get {
+                return ResourceManager.GetString("ExternalAudioHintText", resourceCulture);
+            }
+        }
+
+        public static string ExternalAudioActiveText {
+            get {
+                return ResourceManager.GetString("ExternalAudioActiveText", resourceCulture);
+            }
+        }
+
+        public static string ExternalAudioNoDeviceText {
+            get {
+                return ResourceManager.GetString("ExternalAudioNoDeviceText", resourceCulture);
+            }
+        }
+
+        public static string ExternalAudioFailedText {
+            get {
+                return ResourceManager.GetString("ExternalAudioFailedText", resourceCulture);
+            }
+        }
+
     }
 }

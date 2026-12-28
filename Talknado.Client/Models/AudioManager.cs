@@ -96,6 +96,7 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
         _screenSharePlayer = screenSharePlayer;
 
         _settingsManager.InputDeviceChanged += HandleInputDeviceChanged;
+        _settingsManager.ExternalAudioChanged += HandleExternalAudioChanged;
 
         _receiveCancellationTokenSource = new CancellationTokenSource();
         _audioReceiveThread = new(() => HandleReceiveAudio(_receiveCancellationTokenSource.Token))
@@ -169,6 +170,15 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
         }
     }
 
+    private void HandleExternalAudioChanged()
+    {
+        if (_audioSendThread is { IsAlive: true })
+        {
+            StopRecording();
+            StartRecording();
+        }
+    }
+
     // Пакет: номер участника, номер пакета и Opus. Поток приёма один, поэтому
     // буфер под расшифровку общий на все пакеты.
     private void HandleReceiveAudio(CancellationToken token)
@@ -218,9 +228,31 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
         MMDevice? device = null;
         WasapiCapture? capture = null;
         var dataReady = new AutoResetEvent(false);
+        ExternalAudioSource? externalAudio = null;
+
+        void SetExternalStatus(string status)
+        {
+            Application.Current?.Dispatcher.BeginInvoke(new Action(() => _settingsManager.ExternalAudioStatus = status));
+        }
 
         try
         {
+            string? externalDevice = _settingsManager.ExternalAudioEnabled ? _settingsManager.ExternalAudioDevice : null;
+            if (!string.IsNullOrWhiteSpace(externalDevice))
+            {
+                externalAudio = new ExternalAudioSource(externalDevice, message =>
+                    SetExternalStatus(string.Format(Strings.ExternalAudioFailedText, message)));
+                externalAudio.Start();
+                _encoder.SetBitrate(128000);
+                SetExternalStatus(string.Format(Strings.ExternalAudioActiveText, externalDevice));
+            }
+            else
+            {
+                _encoder.SetBitrate(32000);
+                if (_settingsManager.ExternalAudioEnabled)
+                    SetExternalStatus(Strings.ExternalAudioNoDeviceText);
+            }
+
             enumerator = new MMDeviceEnumerator();
             var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);
 
@@ -295,7 +327,7 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
             bool sending = false;
             int tailFrames = 0;
 
-            void SendFrame(Ramp ramp)
+            void SendFrame(Ramp ramp, bool mixExternal)
             {
                 for (int i = 0; i < FrameSamples; i++)
                 {
@@ -307,6 +339,8 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
                 var denoisedData = NoiseSuppressor.Denoise(frameData);
                 if (ramp != Ramp.None)
                     ApplyRamp(denoisedData, ramp);
+                if (mixExternal)
+                    externalAudio?.MixInto(denoisedData);
                 int opusLength = _encoder.Encode(denoisedData, opusData);
                 SendOpusPacket(opusData.AsSpan(0, opusLength), _connectionInfo.LocalUserId);
             }
@@ -336,7 +370,7 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
                 if (tailFrames > 0)
                 {
                     tailFrames--;
-                    SendFrame(tailFrames == 0 ? Ramp.Out : Ramp.None);
+                    SendFrame(tailFrames == 0 ? Ramp.Out : Ramp.None, mixExternal: false);
                     if (tailFrames == 0)
                         SendSilence();
                     return;
@@ -351,11 +385,11 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
                     _encoder.Reset();
                     sending = true;
                     SetTransmitting(true);
-                    SendFrame(Ramp.In);
+                    SendFrame(Ramp.In, mixExternal: true);
                     return;
                 }
 
-                SendFrame(Ramp.None);
+                SendFrame(Ramp.None, mixExternal: true);
             }
 
             capture.StartRecording();
@@ -396,6 +430,9 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
             // Захват оборвался на ошибке устройства, а остальные видят микрофон включённым
             if (_transmitting)
                 SetTransmitting(false);
+
+            externalAudio?.Dispose();
+            _encoder.SetBitrate(32000);
 
             capture?.StopRecording();
             capture?.Dispose();
@@ -451,6 +488,8 @@ public partial class AudioManager : ObservableObject, IAudioManager, IDisposable
 
     public void Dispose()
     {
+        _settingsManager.InputDeviceChanged -= HandleInputDeviceChanged;
+        _settingsManager.ExternalAudioChanged -= HandleExternalAudioChanged;
         StopRecording();
 
         _receiveCancellationTokenSource.Cancel();

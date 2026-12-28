@@ -387,4 +387,22 @@
   <data name="UpdateFailedText" xml:space="preserve">
     <value>无法下载更新</value>
   </data>
+  <data name="ExternalAudioEnableText" xml:space="preserve">
+    <value>启用外部音源分路</value>
+  </data>
+  <data name="ExternalAudioLabel" xml:space="preserve">
+    <value>外部音源设备：</value>
+  </data>
+  <data name="ExternalAudioHintText" xml:space="preserve">
+    <value>把 Soundpad 等声卡/音乐输出送入虚拟录音设备（例如 CABLE Output）后在这里选择。外部音源在降噪之后混入，Opus 码率 128 kbps，不经过降噪。</value>
+  </data>
+  <data name="ExternalAudioActiveText" xml:space="preserve">
+    <value>外部音源已启用：{0}（128 kbps）</value>
+  </data>
+  <data name="ExternalAudioNoDeviceText" xml:space="preserve">
+    <value>已启用外部音源，但还没有选择设备</value>
+  </data>
+  <data name="ExternalAudioFailedText" xml:space="preserve">
+    <value>外部音源不可用：{0}</value>
+  </data>
 </root>

@@ -387,4 +387,22 @@
   <data name="UpdateFailedText" xml:space="preserve">
     <value>Could not download the update</value>
   </data>
+  <data name="ExternalAudioEnableText" xml:space="preserve">
+    <value>Enable external audio source</value>
+  </data>
+  <data name="ExternalAudioLabel" xml:space="preserve">
+    <value>External audio device:</value>
+  </data>
+  <data name="ExternalAudioHintText" xml:space="preserve">
+    <value>Route a soundboard (e.g. Soundpad via VB-CABLE) to this capture device. It is mixed into the denoised microphone signal at 128 kbps and is not processed by noise suppression.</value>
+  </data>
+  <data name="ExternalAudioActiveText" xml:space="preserve">
+    <value>External audio active: {0} (128 kbps)</value>
+  </data>
+  <data name="ExternalAudioNoDeviceText" xml:space="preserve">
+    <value>External audio is enabled, but no device is selected</value>
+  </data>
+  <data name="ExternalAudioFailedText" xml:space="preserve">
+    <value>External audio unavailable: {0}</value>
+  </data>
 </root>

@@ -20,10 +20,15 @@ public interface ISettingsManager
     string? SelectedOutputDevice { get; set; }
     ObservableCollection<string> InputDevices { get; }
     ObservableCollection<string> OutputDevices { get; }
+    ObservableCollection<string> ExternalAudioDevices { get; }
+    bool ExternalAudioEnabled { get; set; }
+    string? ExternalAudioDevice { get; set; }
+    string ExternalAudioStatus { get; set; }
     bool IsWindowVisible { get; set; }
 
     event Action? InputDeviceChanged;
     event Action? OutputDeviceChanged;
+    event Action? ExternalAudioChanged;
     void LoadAudioDevices();
 }
 
@@ -63,8 +68,18 @@ public partial class SettingsManager : ObservableObject, ISettingsManager
     [ObservableProperty]
     private string? _selectedOutputDevice;
 
+    [ObservableProperty]
+    private bool _externalAudioEnabled;
+
+    [ObservableProperty]
+    private string? _externalAudioDevice;
+
+    [ObservableProperty]
+    private string _externalAudioStatus = string.Empty;
+
     public ObservableCollection<string> InputDevices { get; set; } = [];
     public ObservableCollection<string> OutputDevices { get; set; } = [];
+    public ObservableCollection<string> ExternalAudioDevices { get; set; } = [];
 
     [ObservableProperty]
     private bool _isWindowVisible = false;
@@ -73,6 +88,7 @@ public partial class SettingsManager : ObservableObject, ISettingsManager
 
     public event Action? InputDeviceChanged;
     public event Action? OutputDeviceChanged;
+    public event Action? ExternalAudioChanged;
 
     private bool _isLoadingDevices = false;
 
@@ -95,6 +111,12 @@ public partial class SettingsManager : ObservableObject, ISettingsManager
         // Обработчик изменения не срабатывает, если сохранённое значение
         // совпало с начальным, поэтому применяем явно.
         NoiseSuppressor.Model = NoiseSuppression;
+
+        // Поля напрямую: обработчики сохранения не должны срабатывать при загрузке.
+        _externalAudioEnabled = Settings.Default.ExternalAudioEnabled;
+        _externalAudioDevice = string.IsNullOrWhiteSpace(Settings.Default.ExternalAudioDevice)
+            ? null
+            : Settings.Default.ExternalAudioDevice;
     }
 
     public void LoadAudioDevices()
@@ -125,16 +147,24 @@ public partial class SettingsManager : ObservableObject, ISettingsManager
 
             InputDevices.Clear();
             InputDevices.Add(Strings.DefaultDeviceText);
+            ExternalAudioDevices.Clear();
 
             var inputDevices = enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);
             for (int i = 0; i < inputDevices.Count; i++)
             {
                 try
                 {
-                    InputDevices.Add(inputDevices[i].FriendlyName);
+                    string friendlyName = inputDevices[i].FriendlyName;
+                    InputDevices.Add(friendlyName);
+                    ExternalAudioDevices.Add(friendlyName);
                 }
                 catch { }
             }
+
+            var savedExternal = Settings.Default.ExternalAudioDevice;
+            if (!string.IsNullOrEmpty(savedExternal) && !ExternalAudioDevices.Contains(savedExternal))
+                ExternalAudioDevices.Add(savedExternal);
+            ExternalAudioDevice = string.IsNullOrEmpty(savedExternal) ? null : savedExternal;
 
             var savedInput = Settings.Default.SelectedInputDevice;
             SelectedInputDevice = !string.IsNullOrEmpty(savedInput) && InputDevices.Contains(savedInput)
@@ -204,6 +234,25 @@ public partial class SettingsManager : ObservableObject, ISettingsManager
             Settings.Default.SelectedOutputDevice = value;
             Settings.Default.Save();
             OutputDeviceChanged?.Invoke();
+        }
+    }
+
+    partial void OnExternalAudioEnabledChanged(bool value)
+    {
+        ExternalAudioStatus = string.Empty;
+        Settings.Default.ExternalAudioEnabled = value;
+        Settings.Default.Save();
+        ExternalAudioChanged?.Invoke();
+    }
+
+    partial void OnExternalAudioDeviceChanged(string? value)
+    {
+        if (!_isLoadingDevices)
+        {
+            ExternalAudioStatus = string.Empty;
+            Settings.Default.ExternalAudioDevice = value ?? string.Empty;
+            Settings.Default.Save();
+            ExternalAudioChanged?.Invoke();
         }
     }
 }

@@ -113,6 +113,33 @@
                               SelectedValue="{Binding SettingsManager.NoiseSuppression}"
                               Cursor="Hand"/>
 
+                    <CheckBox Style="{DynamicResource SettingsCheckBoxStyle}"
+                              Content="{x:Static l:Strings.ExternalAudioEnableText}"
+                              IsChecked="{Binding SettingsManager.ExternalAudioEnabled}"
+                              Margin="{DynamicResource GapBlockTop}"
+                              Cursor="Hand"/>
+
+                    <StackPanel Margin="0,10,0,0"
+                                Visibility="{Binding SettingsManager.ExternalAudioEnabled, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{DynamicResource MutedTextStyle}"
+                                   Text="{x:Static l:Strings.ExternalAudioLabel}"
+                                   Margin="{DynamicResource GapRow}"/>
+                        <ComboBox Style="{DynamicResource ComboBoxStyle}"
+                                  ItemContainerStyle="{DynamicResource ComboBoxItemStyle}"
+                                  ItemTemplate="{StaticResource DeviceNameTemplate}"
+                                  ItemsSource="{Binding SettingsManager.ExternalAudioDevices}"
+                                  SelectedItem="{Binding SettingsManager.ExternalAudioDevice}"
+                                  Margin="{DynamicResource GapBlock}"
+                                  Cursor="Hand"/>
+                        <TextBlock Style="{DynamicResource MutedTextStyle}"
+                                   Text="{x:Static l:Strings.ExternalAudioHintText}"
+                                   TextWrapping="Wrap"
+                                   Margin="{DynamicResource GapRow}"/>
+                        <TextBlock Style="{DynamicResource MutedTextStyle}"
+                                   Text="{Binding SettingsManager.ExternalAudioStatus}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
                     <!--
                         Флажок и клавиша в одной строке. Поле скрыто, а не убрано, пока режим
                         выключен: высота строки не меняется. Щелчок по полю — и следующее нажатие

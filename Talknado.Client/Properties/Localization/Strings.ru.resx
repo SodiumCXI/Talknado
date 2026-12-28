@@ -387,4 +387,22 @@
   <data name="UpdateFailedText" xml:space="preserve">
     <value>Не удалось загрузить обновление</value>
   </data>
+  <data name="ExternalAudioEnableText" xml:space="preserve">
+    <value>Включить внешний источник звука</value>
+  </data>
+  <data name="ExternalAudioLabel" xml:space="preserve">
+    <value>Устройство внешнего звука:</value>
+  </data>
+  <data name="ExternalAudioHintText" xml:space="preserve">
+    <value>Направьте звук Soundpad (например, через VB-CABLE) в это устройство записи. Он подмешивается к очищенному сигналу микрофона после шумоподавления; битрейт Opus — 128 кбит/с.</value>
+  </data>
+  <data name="ExternalAudioActiveText" xml:space="preserve">
+    <value>Внешний звук включён: {0} (128 кбит/с)</value>
+  </data>
+  <data name="ExternalAudioNoDeviceText" xml:space="preserve">
+    <value>Внешний звук включён, но устройство не выбрано</value>
+  </data>
+  <data name="ExternalAudioFailedText" xml:space="preserve">
+    <value>Внешний звук недоступен: {0}</value>
+  </data>
 </root>

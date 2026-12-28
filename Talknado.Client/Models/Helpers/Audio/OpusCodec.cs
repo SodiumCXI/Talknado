@@ -95,6 +95,16 @@ public class OpusCodecEncoder : IDisposable
             OpusNative.EncoderCtl(_encoder, OpusNative.ResetState);
     }
 
+    /// <summary>Change the target bitrate of the live encoder (for example 128 kbps while mixing music).</summary>
+    public void SetBitrate(int bitrate)
+    {
+        lock (_lock)
+        {
+            if (_encoder != 0)
+                OpusNative.EncoderCtl(_encoder, OpusNative.SetBitrateRequest, bitrate);
+        }
+    }
+
     public void Dispose()
     {
         lock (_lock)

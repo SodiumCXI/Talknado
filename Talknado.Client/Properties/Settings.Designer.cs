@@ -85,6 +85,30 @@ namespace Talknado.Client.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool ExternalAudioEnabled {
+            get {
+                return ((bool)(this["ExternalAudioEnabled"]));
+            }
+            set {
+                this["ExternalAudioEnabled"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string ExternalAudioDevice {
+            get {
+                return ((string)(this["ExternalAudioDevice"]));
+            }
+            set {
+                this["ExternalAudioDevice"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string Language {
             get {
